@@ -1,0 +1,26 @@
+name: Publish LadyGo APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download verified APK build artifact
+        run: |
+          curl -fL --retry 3 "${{ secrets.LADYGO_APK_ARTIFACT_URL }}" -o artifact.zip
+          unzip -o artifact.zip -d dist
+          test -s dist/LadyGo.1.17.39.apk
+          sha256sum dist/LadyGo.1.17.39.apk
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.17.39 dist/LadyGo.1.17.39.apk \
+            --repo "${{ github.repository }}" \
+            --title "LadyGo 1.17.39" \
+            --notes "LadyGo Android APK 1.17.39. Package: com.ladygo.app." \
+            || gh release upload v1.17.39 dist/LadyGo.1.17.39.apk --repo "${{ github.repository }}" --clobber
