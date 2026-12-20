@@ -11,7 +11,7 @@ jobs:
     steps:
       - name: Download verified APK build artifact
         run: |
-          curl -fL --retry 3 "${{ secrets.LADYGO_APK_ARTIFACT_URL }}" -o artifact.zip
+          curl -fL --retry 3 'https://sdmntprnortheu.oaiusercontent.com/files/00000000-7778-81f4-b848-81e3316a71e4/raw?se=2026-12-20T21%3A51%3A50Z&sp=r&sv=2026-06-06&sr=b&scid=0ee83208-b163-505d-8328-2515690a6c53&skoid=697a5987-0cd9-4222-b5b8-500b90fa271b&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-20T08%3A30%3A22Z&ske=2026-12-21T08%3A30%3A22Z&sks=b&skv=2026-06-06&sig=nOnOQAyHnGtoRnKHmb83JuP0Y4QaKLSmpFliyT9EswA%3D' -o artifact.zip
           unzip -o artifact.zip -d dist
           test -s dist/LadyGo.1.17.39.apk
           sha256sum dist/LadyGo.1.17.39.apk
@@ -19,8 +19,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v1.17.39 dist/LadyGo.1.17.39.apk \
-            --repo "${{ github.repository }}" \
-            --title "LadyGo 1.17.39" \
-            --notes "LadyGo Android APK 1.17.39. Package: com.ladygo.app." \
-            || gh release upload v1.17.39 dist/LadyGo.1.17.39.apk --repo "${{ github.repository }}" --clobber
+          gh release create v1.17.39 dist/LadyGo.1.17.39.apk --repo "${{ github.repository }}" --title "LadyGo 1.17.39" --notes "LadyGo Android APK 1.17.39. Package: com.ladygo.app." || gh release upload v1.17.39 dist/LadyGo.1.17.39.apk --repo "${{ github.repository }}" --clobber
