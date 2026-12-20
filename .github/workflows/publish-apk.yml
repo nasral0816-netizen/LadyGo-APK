@@ -11,7 +11,7 @@ jobs:
     steps:
       - name: Download verified APK build artifact
         run: |
-          curl -fL --retry 3 'https://sdmntprnortheu.oaiusercontent.com/files/00000000-7778-81f4-b848-81e3316a71e4/raw?se=2026-12-20T21%3A51%3A50Z&sp=r&sv=2026-06-06&sr=b&scid=0ee83208-b163-505d-8328-2515690a6c53&skoid=697a5987-0cd9-4222-b5b8-500b90fa271b&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-20T08%3A30%3A22Z&ske=2026-12-21T08%3A30%3A22Z&sks=b&skv=2026-06-06&sig=nOnOQAyHnGtoRnKHmb83JuP0Y4QaKLSmpFliyT9EswA%3D' -o artifact.zip
+          curl -fL --retry 3 'https://sdmntprdenmarkeast.oaiusercontent.com/files/00000000-586c-8210-8852-bb34e33a7c12/raw?se=2026-12-20T21%3A56%3A48Z&sp=r&sv=2026-06-06&sr=b&scid=91e6f24e-c3a8-54c0-a43b-56c2e7466bf5&skoid=697a5987-0cd9-4222-b5b8-500b90fa271b&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-19T22%3A59%3A56Z&ske=2026-12-20T22%3A59%3A56Z&sks=b&skv=2026-06-06&sig=rK/t5WwpB3ASHDHFyzKqP8BEvLCwkLudEPYGKCL%2BP8M%3D' -o artifact.zip
           unzip -o artifact.zip -d dist
           test -s dist/LadyGo.1.17.39.apk
           sha256sum dist/LadyGo.1.17.39.apk
