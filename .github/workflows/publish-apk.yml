@@ -9,25 +9,32 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - name: Download verified APK build artifact
+      - name: Download latest verified APK from LadyGo source releases
+        env:
+          SOURCE_REPO: nasral0816-netizen/LadyGo
         run: |
           set -euo pipefail
-          curl -fL --retry 3 'https://sdmntprnortheu.oaiusercontent.com/files/00000000-590c-81f4-928d-cb1bc3a6ca4d/raw?se=2026-12-20T22%3A17%3A38Z&sp=r&sv=2026-06-06&sr=b&scid=1751e653-2d32-5e9e-bbc5-0c7ea0a567a3&skoid=697a5987-0cd9-4222-b5b8-500b90fa271b&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-20T05%3A31%3A18Z&ske=2026-12-21T05%3A31%3A18Z&sks=b&skv=2026-06-06&sig=tXAr7RHV4Fl04li9BipSAH6u67582Vv1gU2iMh2nJok%3D' -o artifact.zip
-          unzip -o artifact.zip -d dist
-          test -s dist/LadyGo.1.17.40.apk
-          cp dist/LadyGo.1.17.40.apk dist/LadyGo.apk
-          sha256sum dist/LadyGo.1.17.40.apk dist/LadyGo.apk
-      - name: Publish GitHub release
+          RELEASE_JSON="$(curl -fsSL "https://api.github.com/repos/$SOURCE_REPO/releases/latest")"
+          TAG="$(printf '%s' "$RELEASE_JSON" | jq -r '.tag_name')"
+          test -n "$TAG" && test "$TAG" != "null"
+          VERSION="${TAG#v}"
+          mkdir -p dist
+          curl -fL --retry 3 "https://github.com/$SOURCE_REPO/releases/latest/download/LadyGo.apk" -o dist/LadyGo.apk
+          test -s dist/LadyGo.apk
+          cp dist/LadyGo.apk "dist/LadyGo.${VERSION}.apk"
+          sha256sum dist/LadyGo.apk "dist/LadyGo.${VERSION}.apk"
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+      - name: Publish latest APK release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           REPO="${{ github.repository }}"
-          TAG="v1.17.40"
           if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/LadyGo.1.17.40.apk dist/LadyGo.apk --repo "$REPO" --clobber
+            gh release upload "$TAG" "dist/LadyGo.${VERSION}.apk" dist/LadyGo.apk --repo "$REPO" --clobber
           else
-            gh release create "$TAG" dist/LadyGo.1.17.40.apk dist/LadyGo.apk --repo "$REPO" --title "LadyGo 1.17.40" --notes "LadyGo Android APK 1.17.40. Package: com.ladygo.app. Compatible with in-place updates signed with the established LadyGo Android key."
+            gh release create "$TAG" "dist/LadyGo.${VERSION}.apk" dist/LadyGo.apk --repo "$REPO" --title "LadyGo $VERSION" --notes "Latest LadyGo Android APK. Package: com.ladygo.app."
           fi
           gh release view "$TAG" --repo "$REPO" --json assets > release.json
-          jq -e 'any(.assets[]; .name == "LadyGo.1.17.40.apk" and .state == "uploaded") and any(.assets[]; .name == "LadyGo.apk" and .state == "uploaded")' release.json
+          jq -e --arg version "$VERSION" 'any(.assets[]; .name == ("LadyGo." + $version + ".apk") and .state == "uploaded") and any(.assets[]; .name == "LadyGo.apk" and .state == "uploaded")' release.json
